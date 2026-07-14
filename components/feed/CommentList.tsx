@@ -5,6 +5,7 @@ import useSWRInfinite from "swr/infinite";
 import type { CommentDTO } from "@/lib/dto";
 import { fetcher, apiPost } from "@/lib/api-client";
 import CommentItem from "./CommentItem";
+import CommentComposer from "./CommentComposer";
 
 const PAGE_SIZE = 5;
 
@@ -58,32 +59,14 @@ export default function CommentList({
 
   return (
     <div className="_feed_inner_timeline_cooment_area">
-      <div className="_feed_inner_comment_box">
-        <div className="_feed_inner_comment_box_content">
-          <div className="_feed_inner_comment_box_content_image">
-            <img
-              src={currentUserAvatarUrl ?? "/assets/images/comment_img.png"}
-              alt=""
-              className="_comment_img"
-            />
-          </div>
-          <div className="_feed_inner_comment_box_content_txt">
-            <textarea
-              className="form-control _comment_textarea"
-              placeholder="Write a comment"
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  submitComment();
-                }
-              }}
-              disabled={submitting}
-            />
-          </div>
-        </div>
-      </div>
+      <CommentComposer
+        value={commentText}
+        onChange={setCommentText}
+        onSubmit={submitComment}
+        submitting={submitting}
+        placeholder="Write a comment"
+        avatarUrl={currentUserAvatarUrl}
+      />
 
       <div className="_timline_comment_main">
         {comments.map((comment) => (

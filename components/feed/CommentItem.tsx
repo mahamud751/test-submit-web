@@ -7,6 +7,7 @@ import { fetcher, apiPost } from "@/lib/api-client";
 import LikeButton from "./LikeButton";
 import LikersModal from "./LikersModal";
 import ReplyItem from "./ReplyItem";
+import CommentComposer from "./CommentComposer";
 
 export default function CommentItem({ comment }: { comment: CommentDTO }) {
   const [repliesOpen, setRepliesOpen] = useState(false);
@@ -102,24 +103,13 @@ export default function CommentItem({ comment }: { comment: CommentDTO }) {
         </div>
 
         {replyBoxOpen && (
-          <div className="_feed_inner_comment_box">
-            <div className="_feed_inner_comment_box_content">
-              <div className="_feed_inner_comment_box_content_txt">
-                <textarea
-                  className="form-control _comment_textarea"
-                  placeholder="Write a reply"
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      submitReply();
-                    }
-                  }}
-                />
-              </div>
-            </div>
-          </div>
+          <CommentComposer
+            value={replyText}
+            onChange={setReplyText}
+            onSubmit={submitReply}
+            submitting={submitting}
+            placeholder="Write a reply"
+          />
         )}
 
         {replyCount > 0 && !repliesOpen && (

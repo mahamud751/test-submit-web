@@ -14,11 +14,16 @@ export const loginSchema = z.object({
 
 export const postVisibilitySchema = z.enum(["PUBLIC", "PRIVATE"]);
 
-export const createPostSchema = z.object({
-  text: z.string().trim().min(1, "Post text is required").max(5000),
-  imageUrl: z.url().max(2000).optional().nullable(),
-  visibility: postVisibilitySchema.default("PUBLIC"),
-});
+export const createPostSchema = z
+  .object({
+    text: z.string().trim().max(5000),
+    imageUrl: z.url().max(2000).optional().nullable(),
+    visibility: postVisibilitySchema.default("PUBLIC"),
+  })
+  .refine((data) => data.text.length > 0 || !!data.imageUrl, {
+    message: "Post must have text or an image",
+    path: ["text"],
+  });
 
 export const updatePostSchema = z.object({
   text: z.string().trim().min(1).max(5000).optional(),

@@ -161,7 +161,7 @@ export default function PostCard({
             </button>
           </div>
         ) : (
-          <h4 className="_feed_inner_timeline_post_title">{post.text}</h4>
+          post.text && <h4 className="_feed_inner_timeline_post_title">{post.text}</h4>
         )}
 
         {post.imageUrl && (
