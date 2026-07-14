@@ -20,3 +20,24 @@
     justify-content: space-between;
   }
 }
+
+/* The template positions the comment/reply like-count badge
+   (._total_reactions) with `right: 0` and no `top`, so it falls back to its
+   normal-flow ("static") position — right after the comment text. For a
+   short comment (one line, e.g. "yes") that static position lands in the
+   same vertical band as the Like/Reply/timestamp row below it
+   (._comment_reply_num, anchored at `bottom: -37px`), and the two overlap.
+   Anchoring the badge to a fixed offset from the bubble's own bottom edge
+   instead keeps it clear of the reply row regardless of comment length.
+   ._comment_reply_list also has no explicit `flex-wrap`, so in a narrow
+   bubble its three items (Like./Reply./timestamp) can wrap to two lines,
+   growing taller than the single line the -37px offset assumes — forcing
+   nowrap keeps it a predictable, short single line. */
+._comment_details ._total_reactions {
+  top: auto;
+  bottom: 2px;
+}
+._comment_reply_list {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}

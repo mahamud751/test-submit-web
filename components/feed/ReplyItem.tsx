@@ -3,6 +3,7 @@
 import type { ReplyDTO } from "@/lib/dto";
 import LikeButton from "./LikeButton";
 import LikersModal from "./LikersModal";
+import { formatCompactTime } from "@/lib/format-time";
 
 export default function ReplyItem({ reply }: { reply: ReplyDTO }) {
   return (
@@ -45,7 +46,7 @@ export default function ReplyItem({ reply }: { reply: ReplyDTO }) {
                 </li>
                 <li>
                   <span className="_time_link">
-                    {new Date(reply.createdAt).toLocaleString()}
+                    {formatCompactTime(reply.createdAt)}
                   </span>
                 </li>
               </ul>

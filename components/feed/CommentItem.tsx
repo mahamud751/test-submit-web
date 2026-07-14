@@ -8,6 +8,7 @@ import LikeButton from "./LikeButton";
 import LikersModal from "./LikersModal";
 import ReplyItem from "./ReplyItem";
 import CommentComposer from "./CommentComposer";
+import { formatCompactTime } from "@/lib/format-time";
 
 export default function CommentItem({ comment }: { comment: CommentDTO }) {
   const [repliesOpen, setRepliesOpen] = useState(false);
@@ -94,7 +95,7 @@ export default function CommentItem({ comment }: { comment: CommentDTO }) {
                 </li>
                 <li>
                   <span className="_time_link">
-                    {new Date(comment.createdAt).toLocaleString()}
+                    {formatCompactTime(comment.createdAt)}
                   </span>
                 </li>
               </ul>
