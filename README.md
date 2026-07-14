@@ -27,6 +27,7 @@ Requires a running PostgreSQL instance. `DATABASE_URL` in `.env.example` points 
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | Postgres connection string (use Neon's **pooled** connection string in production — serverless functions need connection pooling) |
+| `DIRECT_URL` | Direct (non-pooled) connection string, used only by `prisma migrate deploy` — PgBouncer/Neon's pooler doesn't support the advisory lock Prisma Migrate needs. In Neon this is the same string as `DATABASE_URL` minus `-pooler` in the hostname |
 | `JWT_SECRET` | Random 32+ byte secret signing the session cookie. Generate with `openssl rand -base64 32` |
 | `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_ACCESS_KEY_ID` / `CLOUDFLARE_SECRET_ACCESS_KEY` / `CLOUDFLARE_BUCKET_NAME` / `CLOUDFLARE_PUBLIC_URL` | R2 bucket + S3 API credentials for post image uploads |
 | `NEXT_PUBLIC_APP_URL` | Used for a same-origin check on mutating requests (defense-in-depth CSRF mitigation) |
