@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireUser, UnauthorizedError, assertSameOrigin } from "@/lib/auth";
-import { cloudinary } from "@/lib/cloudinary";
+import { uploadImageToR2 } from "@/lib/r2";
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/png",
@@ -30,27 +30,18 @@ export async function POST(request: Request) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    let result: { secure_url: string };
+    let url: string;
     try {
-      result = await new Promise<{ secure_url: string }>((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-          { folder: "buddy-script/posts", resource_type: "image" },
-          (error, result) => {
-            if (error || !result) return reject(error ?? new Error("Upload failed"));
-            resolve(result);
-          },
-        );
-        stream.end(buffer);
-      });
+      url = await uploadImageToR2(buffer, file.type);
     } catch (uploadErr) {
-      console.error("Cloudinary upload failed:", uploadErr);
+      console.error("R2 upload failed:", uploadErr);
       return NextResponse.json(
         { error: "Image upload failed. Please try again." },
         { status: 502 },
       );
     }
 
-    return NextResponse.json({ url: result.secure_url });
+    return NextResponse.json({ url });
   } catch (err) {
     if (err instanceof UnauthorizedError) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

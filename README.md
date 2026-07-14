@@ -7,7 +7,7 @@ A full-stack conversion of the static "Buddy Script" HTML/CSS template (Login, R
 - **Next.js 16** (App Router, TypeScript) — single full-stack app, Route Handlers for the API
 - **PostgreSQL + Prisma ORM** — relational schema for users/posts/comments/replies/likes
 - **JWT session cookie** (`jose` + `bcryptjs`) — httpOnly, signed, no external auth provider
-- **Cloudinary** — post image uploads (object storage, not local disk — required for serverless deploys)
+- **Cloudflare R2** — post image uploads (S3-compatible object storage, not local disk — required for serverless deploys)
 - **SWR** — client-side data fetching/caching for the feed, comments, replies, likers
 - Original template CSS (Bootstrap + hand-authored `common.css`/`main.css`/`responsive.css`) served as static files from `public/assets`, loaded via `<link>` tags — the design was intentionally **not** rebuilt or restyled
 
@@ -15,7 +15,7 @@ A full-stack conversion of the static "Buddy Script" HTML/CSS template (Login, R
 
 ```bash
 npm install
-cp .env.example .env   # fill in DATABASE_URL, JWT_SECRET, CLOUDINARY_*
+cp .env.example .env   # fill in DATABASE_URL, JWT_SECRET, CLOUDFLARE_*
 npx prisma migrate dev
 npm run dev
 ```
@@ -28,7 +28,7 @@ Requires a running PostgreSQL instance. `DATABASE_URL` in `.env.example` points 
 |---|---|
 | `DATABASE_URL` | Postgres connection string (use Neon's **pooled** connection string in production — serverless functions need connection pooling) |
 | `JWT_SECRET` | Random 32+ byte secret signing the session cookie. Generate with `openssl rand -base64 32` |
-| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | From your Cloudinary dashboard, used for post image uploads |
+| `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_ACCESS_KEY_ID` / `CLOUDFLARE_SECRET_ACCESS_KEY` / `CLOUDFLARE_BUCKET_NAME` / `CLOUDFLARE_PUBLIC_URL` | R2 bucket + S3 API credentials for post image uploads |
 | `NEXT_PUBLIC_APP_URL` | Used for a same-origin check on mutating requests (defense-in-depth CSRF mitigation) |
 
 ## Features implemented
@@ -55,7 +55,7 @@ Requires a running PostgreSQL instance. `DATABASE_URL` in `.env.example` points 
 - **Feed query** filters `visibility = PUBLIC OR authorId = me` using indexes on `Post(visibility, createdAt)` and `Post(authorId, createdAt)`, sized for a "millions of posts" feed rather than an offset-paginated `SKIP`/`LIMIT`.
 - **No N+1 on like state**: a page's `likedByMe` flags and like/comment counts are computed with one batched query per page (`WHERE postId IN (...)`) plus Prisma's `_count`, not one query per post.
 - **Route Handlers, not Server Actions**, for the whole API surface — a consistent, independently-testable REST-ish surface (`/api/posts`, `/api/posts/:id/comments`, `/api/comments/:id/replies`, etc.), each re-checking auth + ownership + visibility itself.
-- **Image upload** streams straight to Cloudinary from the Route Handler (`upload_stream`), never touching local disk — required since serverless functions have no durable filesystem.
+- **Image upload** goes straight to Cloudflare R2 from the Route Handler (`PutObject`), never touching local disk — required since serverless functions have no durable filesystem.
 
 ## What's intentionally out of scope
 

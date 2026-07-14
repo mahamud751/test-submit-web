@@ -9,9 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1086.0",
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
-    "cloudinary": "^2.10.0",
     "jose": "^6.2.3",
     "next": "16.2.10",
     "prisma": "^6.19.3",

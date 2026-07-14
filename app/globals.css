@@ -4,11 +4,19 @@
 
 /* The template hides the desktop nav below 991px and expects a separate
    mobile header/bottom-nav (with its own drawer JS) to take over, which we
-   didn't port. Keep the profile/logout nav reachable on every screen size
-   instead of porting the full mobile drawer system. */
+   didn't port. Keep just the logo + profile/logout reachable on every screen
+   size instead of porting the full mobile drawer + bottom tab bar system;
+   the search box and icon list are decorative anyway, so they're hidden
+   rather than left to wrap awkwardly in the cramped mobile nav. */
 @media (max-width: 991px) {
   ._header_nav {
     display: flex !important;
-    flex-wrap: wrap;
+  }
+  ._header_nav ._header_form,
+  ._header_nav ._header_nav_list {
+    display: none !important;
+  }
+  ._header_nav .container {
+    justify-content: space-between;
   }
 }
