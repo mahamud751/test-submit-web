@@ -22,7 +22,12 @@ export default async function FeedPage() {
       avatarUrl: true,
     },
   });
-  if (!user) redirect("/login");
+  // A valid-signature cookie can outlive the user it points to (deleted
+  // account, or the app now points at a different database). Route through
+  // /api/auth/clear-session rather than redirect("/login") directly so the
+  // stale cookie gets cleared — otherwise proxy.ts (which only checks the
+  // signature) keeps bouncing the visitor back to /feed, looping forever.
+  if (!user) redirect("/api/auth/clear-session");
 
   const initialData = await getFeedPage(user.id, { limit: 10 });
 
